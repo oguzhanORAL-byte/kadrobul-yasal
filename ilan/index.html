@@ -219,10 +219,26 @@ const id = params.get('id');
 const pos = params.has('p') ? Number(params.get('p')) : null;
 if (id) document.getElementById('ac').href = `kadrobul://ilan/${encodeURIComponent(id)}${pos != null ? `/${pos}` : ''}`;
 
+// İşçi notices (from app 1.0.5) are not in the table: each published list carries them in a small
+// file of its own, named by the list's stamp (count of open notices | newest updated_at; core/stamp.ts).
+async function fromIsci(id) {
+  const head = await fetch(`${SUPABASE}/rest/v1/notices?active=eq.true&select=updated_at&order=updated_at.desc&limit=1`, { headers: { apikey: KEY, Prefer: 'count=exact' } });
+  if (!head.ok) return null;
+  const count = Number((head.headers.get('content-range') || '').split('/')[1]);
+  const rows = await head.json();
+  if (!rows[0] || !Number.isFinite(count)) return null;
+  const stamp = `${count}|${rows[0].updated_at}`;
+  const res = await fetch(`${SUPABASE}/storage/v1/object/public/ilanlar/isci/${stamp.replace(/[^0-9A-Za-z]+/g, '-')}.json`);
+  const file = res.ok ? await res.json() : null;
+  const n = file && file.stamp === stamp && Array.isArray(file.items) ? file.items.find(x => x && x.id === id) : null;
+  return n ? { id: n.id, institution: n.institution, headline: n.headline, start_date: n.start, end_date: n.end, notice: n.notice, active: true, kaynaklar: n.sources || null } : null;
+}
+
 if (!id) missing();
 else fetch(`${SUPABASE}/rest/v1/notices?id=eq.${encodeURIComponent(id)}&select=id,institution,headline,start_date,end_date,notice,active,kaynaklar`, { headers: { apikey: KEY } })
   .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-  .then(rows => { if (!rows[0]) return missing(); render(rows[0], pos); sources(rows[0]); })
+  .then(async rows => rows[0] || await fromIsci(id).catch(() => null))
+  .then(row => { if (!row) return missing(); render(row, pos); sources(row); })
   .catch(missing);
 </script>
 </body>
