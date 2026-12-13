@@ -67,7 +67,7 @@
   var appstore = document.getElementById('appstore');
   // An ad link may carry ?ct=<video>: the stores then count downloads per video
   // (App Store Connect campaign links; Play Console UTM). Only short plain tags pass.
-  var PT = '';
+  var PT = '128864403'; // App Store Connect provider token (campaign links)
   var ct = (new URLSearchParams(location.search).get('ct') || '').toLowerCase();
   if (!/^[a-z0-9-]{1,40}$/.test(ct)) ct = '';
   var playQuery = 'id=com.kadrobul.app'
