@@ -65,9 +65,18 @@
   var inApp = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|Bytedance/i.test(ua);
   var play = document.getElementById('play');
   var appstore = document.getElementById('appstore');
+  // An ad link may carry ?ct=<video>: the stores then count downloads per video
+  // (App Store Connect campaign links; Play Console UTM). Only short plain tags pass.
+  var PT = '';
+  var ct = (new URLSearchParams(location.search).get('ct') || '').toLowerCase();
+  if (!/^[a-z0-9-]{1,40}$/.test(ct)) ct = '';
+  var playQuery = 'id=com.kadrobul.app'
+    + (ct ? '&referrer=' + encodeURIComponent('utm_source=meta&utm_medium=reklam&utm_campaign=' + ct) : '');
+  play.href = 'https://play.google.com/store/apps/details?' + playQuery;
+  if (ct && PT) appstore.href = 'https://apps.apple.com/app/apple-store/id6816638026?pt=' + PT + '&ct=' + ct + '&mt=8';
   if (android) {
-    play.href = 'intent://details?id=com.kadrobul.app#Intent;scheme=market;package=com.android.vending;'
-      + 'S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?id=com.kadrobul.app') + ';end';
+    play.href = 'intent://details?' + playQuery + '#Intent;scheme=market;package=com.android.vending;'
+      + 'S.browser_fallback_url=' + encodeURIComponent('https://play.google.com/store/apps/details?' + playQuery) + ';end';
     appstore.hidden = true;
     if (inApp) {
       document.getElementById('chrome').hidden = false;
