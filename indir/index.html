@@ -54,6 +54,10 @@
     <b>Düğme açılmadıysa:</b> sağ üstteki <b>⋮</b> menüsüne dokunup <b>"Tarayıcıda aç"</b>ı seç, sonra "Google Play'den indir"e bas. Ya da Google Play'de <b>KadroBul</b> diye ara.
   </div>
 
+  <div class="card help" id="yardim-ios" hidden>
+    <b>App Store açılmadıysa:</b> köşedeki <b>⋯</b> menüsüne dokunup <b>tarayıcıda aç</b> seçeneğini seç, sonra "App Store'dan indir"e bas. Ya da App Store'da <b>KadroBul</b> diye ara.
+  </div>
+
   <p class="meta">KadroBul bağımsız bir uygulamadır; resmî bir kurum değildir. <a href="../gizlilik.html">Gizlilik</a> · <a href="../kosullar.html">Kullanım şartları</a></p>
 </main>
 <script>
@@ -85,6 +89,17 @@
   } else if (ios) {
     play.parentNode.insertBefore(appstore, play);
     play.hidden = true;
+    // Instagram's and Facebook's own browser sometimes swallows the tap on iPhone: if the page
+    // is still in front a few seconds later, say what to do.
+    if (inApp) {
+      appstore.addEventListener('click', function () {
+        var left = false;
+        document.addEventListener('visibilitychange', function () { if (document.hidden) left = true; });
+        setTimeout(function () {
+          if (!left && !document.hidden) document.getElementById('yardim-ios').hidden = false;
+        }, 3000);
+      });
+    }
   }
 </script>
 </body>
